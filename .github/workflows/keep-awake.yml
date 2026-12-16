@@ -1,11 +1,11 @@
-# Opens the Streamlit app every 4 hours so Community Cloud never puts it to sleep
+# Opens the Streamlit app every 10 hours so Community Cloud never puts it to sleep
 # (it sleeps after 12 hours without visitors). Wakes it up if it's asleep anyway.
 # Run it by hand from the Actions tab with "Run workflow".
 name: Keep Streamlit app awake
 
 on:
   schedule:
-    - cron: "17 */4 * * *"   # every 4 hours, at minute 17 to avoid the busy top of the hour
+    - cron: "17 */10 * * *"   # at 00:17, 10:17 and 20:17 UTC: never more than 10 hours apart
   workflow_dispatch:
 
 permissions:
