@@ -1,0 +1,48 @@
+# Opens the Streamlit app every 4 hours so Community Cloud never puts it to sleep
+# (it sleeps after 12 hours without visitors). Wakes it up if it's asleep anyway.
+# Run it by hand from the Actions tab with "Run workflow".
+name: Keep Streamlit app awake
+
+on:
+  schedule:
+    - cron: "17 */4 * * *"   # every 4 hours, at minute 17 to avoid the busy top of the hour
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write   # only for the last step, which keeps this schedule from being switched off
+
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Playwright and Chromium
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Visit the app
+        run: python .github/scripts/keep_awake.py
+
+      - name: Save a screenshot if it failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: keep-awake-failure
+          path: keep-awake-failure.png
+          if-no-files-found: ignore
+
+      # GitHub switches off scheduled workflows in repos with no commits for 60 days.
+      # Re-enabling the workflow through the API resets that clock, so this one stays on.
+      - name: Keep this schedule enabled
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/keep-awake.yml/enable"
