@@ -203,7 +203,10 @@ def hero(lifts: pd.DataFrame, het: pd.DataFrame) -> None:
                      for group, items in SKILLS.items())
     html(f"""
     <nav class="nav">
-      <a class="brand">Uplift Modeling</a>
+      <div class="brand-row">
+        <a class="git-mark" href="https://github.com/mirkof0/Digital-Sales" target="_blank" rel="noopener" aria-label="Source code on GitHub" title="Source code on GitHub"></a>
+        <a class="brand">Uplift Modeling</a>
+      </div>
       <div class="nav-links">
         <a href="#sec-data">The data</a><a href="#sec-effect">Does it work?</a><a href="#sec-segments">For whom?</a>
         <a href="#sec-model">The model</a><a href="#sec-simulator">Simulator</a><a href="#sec-method">How it's built</a>
