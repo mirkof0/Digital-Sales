@@ -187,3 +187,7 @@ a.card:hover { transform: translateY(-4px); }
   .nav-links { margin-left: 0; }
   .skills > div { grid-template-columns: 1fr; gap: 6px; }
 }
+
+/* Pale green highlight on a key word */
+.hl { padding: 0 .2em; border-radius: 6px; background: color-mix(in srgb, var(--sage) 35%, transparent); }
+.lead a { text-decoration: underline; text-underline-offset: 3px; }

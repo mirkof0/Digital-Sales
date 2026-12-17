@@ -190,7 +190,7 @@ def panel(name: str):
 # Skills shown at the top of the page, as on the WaterMap project page
 SKILLS = {
     "Statistics": ["A/B testing", "Multiple testing", "Interaction tests", "Bootstrap"],
-    "Modelling": ["T-learner", "Logistic regression", "Cross-validation"],
+    "Modeling": ["T-learner", "Logistic regression", "Cross-validation"],
     "Coding": ["Python", "SQL", "DuckDB", "pandas", "scikit-learn", "Plotly", "Streamlit"],
 }
 
@@ -208,17 +208,16 @@ def hero(lifts: pd.DataFrame, het: pd.DataFrame) -> None:
         <a class="brand">Uplift Modeling</a>
       </div>
       <div class="nav-links">
-        <a href="#sec-data">The data</a><a href="#sec-effect">Does it work?</a><a href="#sec-segments">For whom?</a>
+        <a href="#sec-data">The data</a><a href="#sec-effect">The effect</a><a href="#sec-segments">Segments</a>
         <a href="#sec-model">The model</a><a href="#sec-simulator">Simulator</a><a href="#sec-method">How it's built</a>
       </div>
     </nav>
     <dl class="skills" aria-label="Skills used in this project">{skills}</dl>
     <div class="hero" id="top">
-      <h1>Who should get the email?</h1>
-      <p class="lead">An online retailer emailed some customers and not others, chosen at random. Some people received
-        an email for men and some others an email for women. This project
-        measures what the email changed, finds out for whom it works best, and asks whether it pays to email only
-        some customers instead of everyone.</p>
+      <h1>Optimizing Customer Targeting</h1>
+      <p class="lead">An online retailer emailed some customers and not others, chosen at random. Some got an email for men, others an email for women. This project
+        measures what the email changed, finds the customers it works best on, and checks whether emailing only
+        some customers pays more than emailing everyone.</p>
       <div class="actions">
         <a class="pill pill-dark" href="#sec-data">Read the summary ↓</a>
         <a class="pill pill-outline" href="#sec-simulator">Try the simulator ↓</a>
@@ -226,7 +225,7 @@ def hero(lifts: pd.DataFrame, het: pd.DataFrame) -> None:
       <div class="stats">
         <div class="stat"><p class="stat-num"><span class="sphere"></span>
           {men.loc['visit', 'reference_value']:.1%} → {men.loc['visit', 'treated_value']:.1%}</p>
-          <p class="stat-text"> Percentages of customers who visited the website in the two weeks after the campaign: without receiving an email and after receiving the men's email.</p></div>
+          <p class="stat-text">of customers visited the website in the two weeks after the campaign, first without an email, then with the men's email.</p></div>
         <div class="stat"><p class="stat-num"><span class="sphere sphere-sage"></span>
           +${men.loc['spend', 'abs_lift']:.2f}</p>
           <p class="stat-text">extra revenue per customer from the men's email, in the same two weeks.</p></div>
@@ -239,34 +238,34 @@ def hero(lifts: pd.DataFrame, het: pd.DataFrame) -> None:
 
 
 def data_section() -> None:
-    section_head("The data", "64,000 customers, split at random into three groups", "sec-data",
+    section_head("The data", '64,000 customers, split at <span class="hl">random</span> into three groups', "sec-data",
                  "In 2008 an online clothing retailer took 64,000 customers who had bought something in the past "
                  "year and split them at random into three equal groups. One group got an email advertising men's "
                  "merchandise, one an email advertising women's merchandise, and one got no email.")
     html("""
     <div class="cards">
-      <div class="card"><p class="num">What we observe</p><h3>Two weeks after the email</h3>
+      <div class="card"><p class="num">Observed behaviour</p><h3>Two weeks after the email</h3>
         <p>For every customer: did they visit the website, did they buy something, and how much did they spend.</p></div>
-      <div class="card"><p class="num">What we knew before</p><h3>A short customer profile</h3>
+      <div class="card"><p class="num">Customer features</p><h3>A short customer profile</h3>
         <p>Months since the last purchase, last year's spend, whether they bought men's, women's or both kinds of
         merchandise, how they order (phone, web or both), whether they are new, and where they live.</p></div>
-      <div class="card"><p class="num">Why random matters</p><h3>A fair comparison</h3>
+      <div class="card"><p class="num">Randomization</p><h3>A fair comparison</h3>
         <p>Groups formed at random are alike in everything except the email. So any difference between them in those
         two weeks is caused by the email. This set-up is called an A/B test.</p></div>
     </div>""")
 
 
 def aim_section() -> None:
-    section_head("The aim", "Three questions", "sec-aim",
-                 "The goal is to decide who should get the email. That takes three steps.")
+    section_head("The aim", "Effective targeting", "sec-aim",
+                 "The goal is to decide who should get the email, in three steps.")
     html("""
     <div class="cards">
-      <a class="card" href="#sec-effect"><p class="num">01</p><h3>Does the email work?</h3>
+      <a class="card" href="#sec-effect"><p class="num">01</p><h3>Measure the average <span class="hl">effect</span></h3>
         <p>Compare each email group with the group that got no email.</p></a>
-      <a class="card" href="#sec-segments"><p class="num">02</p><h3>Does it work better for some customers?</h3>
+      <a class="card" href="#sec-segments"><p class="num">02</p><h3>Find the best <span class="hl">segment</span></h3>
         <p>Repeat the comparison within groups of similar customers.</p></a>
-      <a class="card" href="#sec-model"><p class="num">03</p><h3>Who should get it?</h3>
-        <p>Rank customers by how much the email changes their behaviour, then weigh the extra revenue against the
+      <a class="card" href="#sec-model"><p class="num">03</p><h3><span class="hl">Target</span> persuadable customers</h3>
+        <p>Rank customers by how much the email changes their behavior, then weigh the extra revenue against the
         cost of the emails.</p></a>
     </div>""")
 
@@ -274,7 +273,7 @@ def aim_section() -> None:
 def effect_section(lifts: pd.DataFrame) -> None:
     vs_none = lifts[lifts["reference"] == "no_email"].set_index(["treated", "outcome"])
     men = vs_none.loc["mens_email"]
-    section_head("01 · Does the email work?", "Yes, and the men's email works best", "sec-effect")
+    section_head("01 · The effect", "Both emails work, and the men's works best", "sec-effect")
     html("""
     <div class="prose">
       <p>For each email I compare its group with the no-email group. The difference is the <strong>lift</strong>.
@@ -345,7 +344,7 @@ def segments_section(seg: pd.DataFrame, lifts: pd.DataFrame, het: pd.DataFrame) 
     both, mens_only = buyer["Both"], buyer["Men's only"]
     others = buyer.drop("Both", level="segment").xs("mens_email", level="email").mean()
     n_dims = seg["dimension"].nunique()
-    section_head("02 · Who responds more?", "It works for everyone, and one group responds twice as strongly",
+    section_head("02 · Segments", "All segments respond positively, especially one",
                  "sec-segments")
     html(f"""
     <div class="prose">
@@ -404,7 +403,7 @@ def segments_section(seg: pd.DataFrame, lifts: pd.DataFrame, het: pd.DataFrame) 
 
     html(f"""
     <div class="prose">
-      <h3>Are the differences real?</h3>
+      <h3>Testing the differences</h3>
       <p>For each feature, an <strong>interaction test</strong> checks
         whether the lift is the same in all of its segments. That makes {len(het)} tests ({n_dims} features × 3
         comparisons: each email vs no email, and men's vs women's), so I used the Holm correction again.
@@ -428,7 +427,7 @@ def segments_section(seg: pd.DataFrame, lifts: pd.DataFrame, het: pd.DataFrame) 
 
 
 def model_section(qini: pd.DataFrame, deciles: pd.DataFrame) -> None:
-    section_head("03 · Can a model pick the right customers?", "A model finds the same customers as the simple rule",
+    section_head("03 · Targeting", "A simple rule is as good as the targeting model",
                  "sec-model")
     html("""
     <div class="prose">
@@ -457,7 +456,7 @@ def model_section(qini: pd.DataFrame, deciles: pd.DataFrame) -> None:
         <strong>T-learner</strong> ("T" for two).</figcaption>
     </figure>
     <div class="prose">
-      <p><strong>Cross-validation</strong> The customers were split into five parts, and each part was scored by models
+      <p>With <strong>cross-validation</strong>, the customers were split into five parts, and each part was scored by models
         trained on the other four. No customer is scored by a model that has seen them,
         so the results below are what to expect on new customers.</p>
       <h3>Three ways to rank customers</h3>
@@ -544,12 +543,12 @@ def simulator_section(curves: pd.DataFrame) -> None:
     x0, v0 = model["share_emailed"].to_numpy(), model["extra_visits_per_1000"].to_numpy()
     top10 = float(np.interp(0.10, x0, v0)) / 100            # extra visits per email in the top 10%
     everyone = v0[-1] / 1000
-    section_head("04 · Is targeting worth it?", "Simulate the campaign", "sec-simulator")
+    section_head("04 · Simulator", "Simulate the campaign", "sec-simulator")
     html(f"""
     <div class="prose">
       <p>Emailing fewer customers makes each email work harder: in the model's top 10%, {top10:.1%} of the emailed
         customers visit because of the email, against {everyone:.1%} when everyone is emailed. But fewer emails also
-        mean fewer extra visits in total. Whether targeting pays depends on money:</p>
+        mean fewer extra visits in total. Whether targeting pays depends on what an email costs and what a sale earns:</p>
       <p class="formula">Profit = margin × extra revenue − cost per email × emails sent</p>
       <p>The <strong>margin</strong> is the share of revenue left as profit after paying for the goods. Pick a ranking,
         the cost of one email, the margin and how many customers to email. Customers are emailed from the top of the
@@ -623,13 +622,20 @@ def simulator_section(curves: pd.DataFrame) -> None:
     ))
     fig.update_xaxes(title_text="Customers emailed, from the top of the ranking (%)", range=[0, 101],
                      tickvals=list(range(0, 101, 20)))
-    fig.update_yaxes(title_text="Profit per 1,000 customers ($)", zeroline=True, zerolinewidth=1.5)
+    fig.update_yaxes(title_text="Total profit per 1,000 customers ($)", zeroline=True, zerolinewidth=1.5)
     chart(style(fig, 420, f"Profit by share of customers emailed (${cost:.2f} per email, margin {margin:.0%})"))
     html("""<p class="caption">The dashed line emails the same number of customers picked at random: a straight line
       to the profit of emailing everyone. The gap between the two lines is what the ranking adds. Revenue is noisy,
-      because only about 1 customer in 100 buys, so the two models' revenue curves are smoothed: each point is an
-      average over its neighbours (about 5% of customers on each side), and peaks narrower than that count as noise.
-      The simple rule's line is calculated instead (see below).</p>""")
+      because only about 1 customer in 100 buys, so the two models' revenue curves are smoothed with a Gaussian filter.
+      The simple rule's line is calculated instead of being simulated, to reduce noise (see below).</p>""")
+
+    with st.expander("Watch out for noise"):
+        html("""
+        <div class="prose"><p>With some settings a ranking's curve peaks before 100%, so targeting
+          only the top of the list looks more profitable than emailing everyone. Treat that peak with caution. In
+          section 03 we see that no ranking is better than the other: the differences between their Qini coefficients
+          are not statistically significant. Moreover, here we use the revenues which are also noisier than visits, therefore the 
+          peak of the curve might not correspond to a real optimal strategy.</p></div>""")
 
     corner, both_email, rest_email = rule_per_email(curves, margin)
     with st.expander("Why the simple rule's line is calculated, not measured"):
@@ -663,27 +669,29 @@ def bottom_line(lifts: pd.DataFrame, seg: pd.DataFrame, curves: pd.DataFrame) ->
     _, both_email, rest_email = rule_per_email(curves, 0.50)               # at a 50% margin
     html(f"""
     <div class="bottom">
-      <p class="overline"><span class="rule"></span>Bottom line</p>
+      <p class="overline"><span class="rule"></span>Key Takeaway</p>
       <h2 class="sec-title">Email everyone, unless emails are expensive</h2>
       <ul class="bullets" style="margin-top:28px">
-        <li><strong>The men's email works.</strong> In two weeks it raised the visit rate from
+        <li><strong>The men's email works best.</strong> In two weeks it raised the visit rate from
           {men.loc['visit', 'reference_value']:.1%} to {men.loc['visit', 'treated_value']:.1%} and revenue per customer
           by ${men.loc['spend', 'abs_lift']:.2f}.</li>
         <li><strong>It works about equally well on everyone,</strong> except customers who buy both men's and women's
           merchandise, who respond {ratio:.1f}× as strongly.</li>
-        <li><strong>A model does not beat the simple rule.</strong> Without an uplift model the optimal rule is to first send the email to the customers
-        who bought 'Both' merchandise in the past, and then at random. With the uplift scoring, the customers who get the highest scoring are exactly the
-        ones with 'Both' as 'Buyer type' feature. The model found the same result of the data analysis, but doesn't add predictive power.</li>
+        <li><strong>A model does not beat the simple rule.</strong> Without a model, the best rule is to
+        email the customers who bought both men's and women's merchandise first, then everyone else at random. The
+        uplift model ranks exactly those "Both" buyers highest, so it finds what the segment analysis already found
+        and adds no predictive power.</li>
         <li><strong>Recommendation:</strong> at 50% margin, if an email costs less than about ${rest_email:.2f}, email everyone.
-        Between ${rest_email:.2f} and ${both_email:.2f}, only email the 'Both' buyer types, without using an uplift
-        model. Above ${both_email:.2f}, don't email.</li>
+        Between ${rest_email:.2f} and ${both_email:.2f}, only email the "Both" buyers; no uplift
+        model needed. Above ${both_email:.2f}, don't email.</li>
       </ul>
     </div>""")
 
 
 def method_section() -> None:
-    section_head("How it's built", "From the raw file to this page", "sec-method",
-                 "Everything is rebuilt from the public data file by one Python pipeline.")
+    section_head("Code availability", "From the raw file to this page", "sec-method",
+                 "Everything is rebuilt from the public data file by one Python pipeline. The code is on "
+                 '<a href="https://github.com/mirkof0/Digital-Sales" target="_blank" rel="noopener">GitHub</a>.')
     html("""
     <dl class="steps">
       <div><dt>1 · Data</dt><dd>Download the file, load it into a DuckDB database with SQL, run data quality
@@ -703,10 +711,10 @@ def limits_section() -> None:
     section_head("Limitations", "What this analysis can't tell", "sec-limits")
     html("""
     <ul class="bullets">
-      <li>The margin and the email costs are assumptions; the simulator lets you change them, but they don't represent the reality necessarily.</li>
+      <li>The margin and the email cost are my assumptions, and real values may differ. The simulator lets you change them.</li>
       <li>Revenue is noisy because only about 1 customer in 100 buys, so revenue results are less certain than visit
         results. That is why the models are trained on the visits.</li>
-      <li>Only the men's email was modelled; the women's email works less and was left out of the targeting.</li>
+      <li>Only the men's email was modeled; the women's email has a smaller effect and was left out of the targeting.</li>
     </ul>""")
 
 
@@ -720,7 +728,7 @@ def footer() -> None:
 
 # --- Page ---
 
-st.set_page_config(page_title="Who should get the email?", page_icon=":material/mail:", layout="wide")
+st.set_page_config(page_title="Picking who gets the email", page_icon=":material/mail:", layout="wide")
 inject_theme()
 
 lifts, seg, het = load("ab_lifts"), load("segment_lifts"), load("interaction_tests")
