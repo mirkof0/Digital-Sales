@@ -285,7 +285,7 @@ def effect_section(lifts: pd.DataFrame) -> None:
     </div>""")
 
     rows = []
-    for email, (name, color, *_) in EMAILS.items():
+    for email, (name, color, _, symbol) in EMAILS.items():
         cards = ""
         for outcome in OUTCOMES:
             r = vs_none.loc[(email, outcome)]
@@ -295,7 +295,7 @@ def effect_section(lifts: pd.DataFrame) -> None:
                       f'vs {fmt_value(outcome, r["reference_value"])} without email</p>'
                       f'<p class="kpi-note">95% CI {fmt_lift(outcome, r["abs_ci_low"])} '
                       f'to {fmt_lift(outcome, r["abs_ci_high"])}</p></div>')
-        rows.append(f'<div class="kpi-row"><p class="kpi-group"><span class="dot" style="background:{color}"></span>'
+        rows.append(f'<div class="kpi-row"><p class="kpi-group"><span class="dot dot-{symbol}" style="background:{color}"></span>'
                     f'{name} vs no email</p><div class="kpis">{cards}</div></div>')
     html("".join(rows))
 
@@ -462,7 +462,7 @@ def model_section(qini: pd.DataFrame, deciles: pd.DataFrame) -> None:
       <h3>Three ways to rank customers</h3>
     </div>""")
     cards = "".join(
-        f'<div class="card"><p class="num"><span class="dot" style="background:{col(color)}"></span>{name}</p>'
+        f'<div class="card"><p class="num"><span class="dot dot-{RANK_SYMBOL[name]}" style="background:{col(color)}"></span>{name}</p>'
         f'<h3>{title}</h3><p>{how}</p></div>'
         for name, (_, color, title, how) in RANKINGS.items())
     html(f'<div class="cards">{cards}</div>')
